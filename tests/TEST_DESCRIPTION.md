@@ -26,8 +26,20 @@
 * Infecção Urinária: https://uts-ws.nlm.nih.gov/rest/content/current/CUI/C0042029/atoms?termType=MH&ttys=MH&apiKey=CHAVE_REMOVIDA
 * Coração: https://uts-ws.nlm.nih.gov/rest/content/current/CUI/C0018787/atoms?termType=MH&ttys=MH&apiKey=CHAVE_REMOVIDA
 
-> *Definições:* $url = "{$this->baseUrl}/content/current/CUI/{$cui}/definitions?apiKey={$this->MESH_API_KEY}";
+> *Definições:* 
+* $url = "{$this->baseUrl}/content/current/CUI/{$cui}/definitions?apiKey={$this->MESH_API_KEY}";
 * Infecção Urinária: https://uts-ws.nlm.nih.gov/rest/content/current/CUI/C0042029/definitions?apiKey=CHAVE_REMOVIDA
 * Coração: https://uts-ws.nlm.nih.gov/rest/content/current/CUI/C0018787/definitions?apiKey=CHAVE_REMOVIDA
-> *Sinônimos:* $url = "{$this->baseUrl}/content/current/CUI/{$cui}/atoms?ttys=MH&apiKey={$this->MESH_API_KEY}";
+
+> *Sinônimos:* 
+* $url = "{$this->baseUrl}/content/current/CUI/{$cui}/atoms?ttys=ET&apiKey={$this->MESH_API_KEY}";
+* Epitélio: https://uts-ws.nlm.nih.gov/rest/content/current/CUI/C0014609/atoms?ttys=ET&apiKey=CHAVE_REMOVIDA
+* Infecção Urinária: https://uts-ws.nlm.nih.gov/rest/content/current/CUI/C0042029/atoms?ttys=ET&apiKey=CHAVE_REMOVIDA
+
+>> *Considerações sobre sinônimos e outros termos:*
+>* ET (Entry Term): Sinônimos
+>* SY (Synonym): Termos equivalentes
+>* XM (Cross Mapping): Mapeamentos cruzados entre diferentes vocabulários
+>* PREF (Preferred Term): Termo preferido
+
 
