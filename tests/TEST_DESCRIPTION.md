@@ -32,9 +32,12 @@
 * Coração: https://uts-ws.nlm.nih.gov/rest/content/current/CUI/C0018787/definitions?apiKey=CHAVE_REMOVIDA
 
 > *Sinônimos:* 
+* $url = "{$this->baseUrl}/content/current/CUI/{$cui}/atoms?sabs={$codigoIdioma}&termType=MH&ttys=ET&apiKey={$this->MESH_API_KEY}";
 * $url = "{$this->baseUrl}/content/current/CUI/{$cui}/atoms?ttys=ET&apiKey={$this->MESH_API_KEY}";
 * Epitélio: https://uts-ws.nlm.nih.gov/rest/content/current/CUI/C0014609/atoms?ttys=ET&apiKey=CHAVE_REMOVIDA
 * Infecção Urinária: https://uts-ws.nlm.nih.gov/rest/content/current/CUI/C0042029/atoms?ttys=ET&apiKey=CHAVE_REMOVIDA
+* Coração: https://uts-ws.nlm.nih.gov/rest/content/current/CUI/C0018787/atoms?ttys=ET&apiKey=CHAVE_REMOVIDA
+
 
 >> *Considerações sobre sinônimos e outros termos:*
 >* ET (Entry Term): Sinônimos
