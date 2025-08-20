@@ -26,20 +26,14 @@
                     -->
                     <!-- Formulário Principal -->
                     <form action="resultado.php" method="post" id="searchForm">
-                        <!-- Campo de Busca -->
-                        <!--<div class="input-group mb-3 justify-content-center">
-                            <input type="text" class="form-control" placeholder="Buscar..." name="search" required>
-                            <button class="btn btn-primary" type="submit" id="button-search">Expandir e Buscar</button>
-                            <div class="invalid-feedback">
-                                Por favor, insira um termo de busca.
-                            </div>
-                        </div>
-                    -->
+                        
                         <!-- Novo campo de Busca -->
                         <div class="input-group mb-3 justify-content-center">
                             <input type="text" class="form-control" placeholder="Buscar..." name="search" required aria-label="Campo de busca" id="searchField">
                             <button class="btn btn-primary" type="submit" id="button-search" aria-label="Expandir e Buscar">
                                 <i class="fas fa-search"></i> <!-- Ícone de lupa -->
+                                <span>Buscar</span>
+
                             </button>
                             <div class="invalid-feedback">
                                 Por favor, insira um termo de busca.
@@ -48,7 +42,7 @@
 
                         <!-- Mensagem de Expansão -->
                         <p class="text-muted mt-3 text-center">
-                            Sua busca será expandida para incluir traduções e sinônimos em diferentes idiomas. 
+                            Sua busca será expandida para incluir traduções e sinônimos em diferentes idiomas. <br>
                             Dica: pesquise por termos médicos preferidos em tesauros como o DeCS e MeSH                            
                         </p>
 
@@ -60,45 +54,37 @@
                                     <input class="form-check-input" type="radio" name="area" id="Medicina" value="Medicina" checked>
                                     <label class="form-check-label" for="Medicina">Medicina</label>
                                 </div>
-                                <!-- Comentado temporariamente -->
-                                <!--
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="area" id="Agricultura" value="Agricultura">
-                                    <label class="form-check-label" for="Agricultura">Agricultura</label>
+                            </div>
+                        </div>
+                    
+                        <!-- ChatGPT & Llama Switches -->
+                        <div class="row mt-5">
+                            <div class="col-sm"></div>
+                            <div class="col-sm">
+                                <h4 class="text-center">Usar Inteligência Artificial?</h4>
+
+                                <div class="form-check form-switch mb-2">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="ChatGPTSwitch" name="ChatGPT">
+                                    <label class="form-check-label" for="ChatGPTSwitch">Sim (ChatGPT)</label>
                                 </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="area" id="Outras" value="Outras">
-                                    <label class="form-check-label" for="Outras">Outras áreas</label>
+                                <!--
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="MistralSwitch" name="Mistral">
+                                    <label class="form-check-label" for="MistralSwitch">Sim (Mistral)</label>
+                                </div>
+
+                                
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="LlamaSwitch" name="Llama">
+                                    <label class="form-check-label" for="LlamaSwitch">Sim (llama3:8b)</label>
                                 </div>
                                 -->
                             </div>
+                            <div class="col-sm"></div>
                         </div>
-                  
-                        <!-- Comentado temporariamente -->
-                        <!-- Seleção de Linguagens -->
-                        <!--
-                        <div class="row justify-content-center mt-4">
-                            <div class="col-sm-6">
-                                <h4 class="text-center">Escolha as linguagens</h4>
-                                <div id="language-selection">
-                                    <?php
-                                    $opcoes = ['Português', 'Inglês', 'Espanhol', 'Francês', 'Alemão', 'Italiano', 'Latim', 'Russo'];
-                                    foreach ($opcoes as $opcao) {
-                                        $checked = $opcao === 'Português' ? 'checked' : '';
-                                        echo "<div class='form-check'>
-                                                <input class='form-check-input language-checkbox' type='checkbox' name='languages[]' id='$opcao'
-                                                    value='$opcao' $checked aria-checked='" . ($checked ? "true" : "false") . "'>
-                                                <label class='form-check-label' for='$opcao'>$opcao</label>
-                                            </div>";
-                                    }
-                                    ?>
-                                </div>
-                                <div id="language-error" class="text-danger small d-none">Por favor, selecione pelo menos uma linguagem.</div>
-                            </div>
-                        </div>
-                        -->
-                    
+
                         <!-- ChatGPT code -->
+                        <!-- 
                         <div class="row mt-5">
                             <div class="col-sm"></div>
                             <div class="col-sm">
@@ -110,7 +96,7 @@
                             </div>
                             <div class="col-sm"></div>
                         </div>
-    
+                        -->
                             
                         <!-- OLLAMA code -->
                         <!--
@@ -144,32 +130,6 @@
                             <div class="col-sm"></div>
                         </div>
                         -->
-                        
-                        <!-- Script de Validação Linguagem-->
-                        <!--
-                        <script>
-                            document.getElementById('searchForm').addEventListener('submit', function (event) {
-                                const checkboxes = document.querySelectorAll('.language-checkbox');
-                                let isChecked = false;
-
-                                // Verifica se pelo menos uma linguagem foi selecionada
-                                checkboxes.forEach(checkbox => {
-                                    if (checkbox.checked) {
-                                        isChecked = true;
-                                    }
-                                });
-
-                                // Exibe mensagem de erro se nenhuma linguagem for selecionada
-                                const errorDiv = document.getElementById('language-error');
-                                if (!isChecked) {
-                                    event.preventDefault(); // Impede o envio do formulário
-                                    errorDiv.classList.remove('d-none');
-                                } else {
-                                    errorDiv.classList.add('d-none');
-                                }
-                            });
-                        </script>
-                        -->   
 
                         </form>
                     </div>

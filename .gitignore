@@ -1,4 +1,6 @@
 /vendor/
+/inc/tests
+/inc/functions1.php
 /inc/config.php
 /inc/.env
 /pdf_deepseek.php
@@ -6,10 +8,12 @@
 /pdf_meta_avancado.php
 /pdf_scielo.php
 /resultado2.php
+/resultado3.php
+/resultado4.php
 /resultadoMetaAvancado.php
 /resultadoMeta.php
 /resultadoDeepSeek.php
 /index2.php
-/gemini.py
-
+CHANGELOG.md
+RASCUNHO.md
 

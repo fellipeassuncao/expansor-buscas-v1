@@ -28,6 +28,20 @@ class UMLSMeSHService {
     }
 
     /**
+     * Gera links de pesquisa para diferentes bases de dados.
+     */
+    public static function gerarLinksConsulta($label, $termos, $bases) {
+        if (empty($termos)) return;
+
+        echo '<span class="small text-body-secondary">Pesquisar por ' . strtolower($label) . ': </span>';
+        foreach ($bases as $nome => $url) {
+            echo '<a class="btn btn-primary btn-sm me-2" href="' . sprintf($url, urlencode(implode(' OR ', $termos))) . '" target="_blank">' . $nome . '</a>';
+        }
+        echo '<br>';
+    }
+
+
+    /**
      * Busca o CUI do termo médico no UMLS/MeSH.
      */
     public function buscarCUI($termo) {
@@ -50,10 +64,32 @@ class UMLSMeSHService {
     public function buscarTraducoes($cui) {
         // Mapeamento dos códigos para os nomes dos idiomas
         $idiomas = [
-            "MSH"    => "Inglês",
+            "MSH" => "Inglês",
             "MSHSPA" => "Espanhol",
             "MSHFRE" => "Francês",
             "MSHPOR" => "Português",
+            "MSHRUS" => "Russo",
+            "MSHCHI" => "Chinês",
+            "MSHJPN" => "Japonês",
+            "MSHKOR" => "Coreano",
+            "MSHCZE" => "Tcheco",
+            "MSHPOL" => "Polonês",
+            "MSHTUR" => "Turco",
+            "MSHDAN" => "Dinamarquês",
+            "MSHFIN" => "Finlandês",
+            "MSHHUN" => "Húngaro",
+            "MSHNOR" => "Norueguês",
+            "MSHSWE" => "Sueco",
+            "MSHGRE" => "Grego",
+            "MSHSCR" => "Croata",
+            "MSHARA" => "Árabe",
+            "MSHBAQ" => "Basco",
+            "MSHEST" => "Estoniano",
+            "MSHHEB" => "Hebraico",
+            "MSHISL" => "Islandês",
+            "MSHLAV" => "Letão",
+            "MSHLIT" => "Lituano",
+            "MSHUKR" => "Ucraniano"
         ];
 
         $traducoes = [];
@@ -80,18 +116,68 @@ class UMLSMeSHService {
     public function buscarDefinicoes($cui) {
         // Mapeamento de rootSource para nomes de idiomas legíveis
         $idiomas = [
-            "MSH"    => "Inglês",
+            "MSH" => "Inglês",
             "MSHSPA" => "Espanhol",
             "MSHFRE" => "Francês",
+            "MSHGER" => "Alemão",
+            "MSHITA" => "Italiano",
+            "MSHDUT" => "Holandês",
             "MSHPOR" => "Português",
+            "MSHRUS" => "Russo",
+            "MSHCHI" => "Chinês",
+            "MSHJPN" => "Japonês",
+            "MSHKOR" => "Coreano",
+            "MSHCZE" => "Tcheco",
+            "MSHPOL" => "Polonês",
+            "MSHTUR" => "Turco",
+            "MSHDAN" => "Dinamarquês",
+            "MSHFIN" => "Finlandês",
+            "MSHHUN" => "Húngaro",
+            "MSHNOR" => "Norueguês",
+            "MSHSWE" => "Sueco",
+            "MSHGRE" => "Grego",
+            "MSHSCR" => "Croata",
+            "MSHARA" => "Árabe",
+            "MSHBAQ" => "Basco",
+            "MSHEST" => "Estoniano",
+            "MSHHEB" => "Hebraico",
+            "MSHISL" => "Islandês",
+            "MSHLAV" => "Letão",
+            "MSHLIT" => "Lituano",
+            "MSHUKR" => "Ucraniano"
         ];
 
         // Defina quais idiomas devem aparecer no resultado
         $idiomasPermitidos = [
-            "Inglês",
-            "Espanhol",
-            "Francês",
-            "Português",
+            "Inglês",       // MSH
+            "Espanhol",     // MSHSPA
+            "Francês",      // MSHFRE
+            "Alemão",       // MSHGER
+            "Italiano",     // MSHITA
+            "Holandês",     // MSHDUT
+            "Português",    // MSHPOR
+            "Russo",        // MSHRUS
+            "Chinês",       // MSHCHI
+            "Japonês",      // MSHJPN
+            "Coreano",      // MSHKOR
+            "Tcheco",       // MSHCZE
+            "Polonês",      // MSHPOL
+            "Turco",        // MSHTUR
+            "Dinamarquês",  // MSHDAN
+            "Finlandês",    // MSHFIN
+            "Húngaro",      // MSHHUN
+            "Norueguês",    // MSHNOR
+            "Sueco",        // MSHSWE
+            "Grego",        // MSHGRE
+            "Croata",       // MSHSCR
+            "Árabe",        // MSHARA
+            "Basco",        // MSHBAQ
+            "Estoniano",    // MSHEST
+            "Hebraico",     // MSHHEB
+            "Islandês",     // MSHISL
+            "Letão",        // MSHLAV
+            "Lituano",      // MSHLIT
+            "Ucraniano"     // MSHUKR
         ];
 
         $url = "{$this->baseUrl}/content/current/CUI/{$cui}/definitions?apiKey={$this->MESH_API_KEY}";
@@ -119,10 +205,35 @@ class UMLSMeSHService {
     public function buscarSinonimos($cui) {
         // Mapeamento dos códigos para os nomes dos idiomas
         $idiomas = [
-            "MSH"    => "Inglês",
+            "MSH" => "Inglês",
             "MSHSPA" => "Espanhol",
             "MSHFRE" => "Francês",
+            "MSHGER" => "Alemão",
+            "MSHITA" => "Italiano",
+            "MSHDUT" => "Holandês",
             "MSHPOR" => "Português",
+            "MSHRUS" => "Russo",
+            "MSHCHI" => "Chinês",
+            "MSHJPN" => "Japonês",
+            "MSHKOR" => "Coreano",
+            "MSHCZE" => "Tcheco",
+            "MSHPOL" => "Polonês",
+            "MSHTUR" => "Turco",
+            "MSHDAN" => "Dinamarquês",
+            "MSHFIN" => "Finlandês",
+            "MSHHUN" => "Húngaro",
+            "MSHNOR" => "Norueguês",
+            "MSHSWE" => "Sueco",
+            "MSHGRE" => "Grego",
+            "MSHSCR" => "Croata",
+            "MSHARA" => "Árabe",
+            "MSHBAQ" => "Basco",
+            "MSHEST" => "Estoniano",
+            "MSHHEB" => "Hebraico",
+            "MSHISL" => "Islandês",
+            "MSHLAV" => "Letão",
+            "MSHLIT" => "Lituano",
+            "MSHUKR" => "Ucraniano"
         ];
 
         $sinonimos = [];
@@ -141,6 +252,58 @@ class UMLSMeSHService {
         }
 
         return $sinonimos;
+    }
+
+    public function buscarRelacionados($cui) {
+        // Mapeamento dos códigos MeSH para os nomes dos idiomas
+        $idiomas = [
+            "MSH" => "Inglês",
+            "MSHSPA" => "Espanhol",
+            "MSHFRE" => "Francês",
+            "MSHGER" => "Alemão",
+            "MSHITA" => "Italiano",
+            "MSHDUT" => "Holandês",
+            "MSHPOR" => "Português",
+            "MSHRUS" => "Russo",
+            "MSHCHI" => "Chinês",
+            "MSHJPN" => "Japonês",
+            "MSHKOR" => "Coreano",
+            "MSHCZE" => "Tcheco",
+            "MSHPOL" => "Polonês",
+            "MSHTUR" => "Turco",
+            "MSHDAN" => "Dinamarquês",
+            "MSHFIN" => "Finlandês",
+            "MSHHUN" => "Húngaro",
+            "MSHNOR" => "Norueguês",
+            "MSHSWE" => "Sueco",
+            "MSHGRE" => "Grego",
+            "MSHSCR" => "Croata",
+            "MSHARA" => "Árabe",
+            "MSHBAQ" => "Basco",
+            "MSHEST" => "Estoniano",
+            "MSHHEB" => "Hebraico",
+            "MSHISL" => "Islandês",
+            "MSHLAV" => "Letão",
+            "MSHLIT" => "Lituano",
+            "MSHUKR" => "Ucraniano"
+        ];
+
+        $relacionados = [];
+
+        foreach ($idiomas as $codigoIdioma => $nomeIdioma) {
+            $url = "{$this->baseUrl}/content/current/CUI/{$cui}/atoms?sabs={$codigoIdioma}&REL=RQ&ttys=MH&apiKey={$this->MESH_API_KEY}";
+            $resultado = $this->fazerRequisicao($url);
+
+            if (!empty($resultado['result'])) {
+                foreach ($resultado['result'] as $item) {
+                    if (!empty($item['relatedIdName']) && !empty($item['rel']) && $item['rel'] === 'RT') {
+                        $relacionados[$nomeIdioma][] = $item['relatedIdName'];
+                    }
+                }
+            }
+        }
+
+        return $relacionados;
     }
 
     /**
@@ -240,6 +403,7 @@ class UMLSMeSHService {
     }     
     **/
 }
+
 
 class DadosExternos
 {

@@ -42,7 +42,7 @@ $chat = $client->chat();
                 Você pesquisou por: <?php echo $_REQUEST['search'] ?>
             </div>
             <?php
-                sleep(1); // Simula um processamento demorado
+                //sleep(1); // Simula um processamento demorado
                 $tempo = microtime(true) - $_SERVER["REQUEST_TIME_FLOAT"];
                 // Formata o tempo para exibir 4 casas decimais
                 $tempoFormatado = number_format($tempo, 4, '.', '');
@@ -59,85 +59,67 @@ $chat = $client->chat();
                 
                 <div class="card-body">
                     <h5><?= htmlspecialchars($_REQUEST['search']) ?></h5>
-                    <p><b>Definições:</b>
                         <?php
 
                                 $yourApiKey = OPENAI_API_KEY;
                                 $client = OpenAI::client($yourApiKey);
 
+                                $prompt = '
+                                    Considere o termo "' . $_REQUEST['search'] . '" no contexto de um tesauro da área médica como o MeSH.
+
+                                    Retorne, sem repetir o termo principal e sem explicações adicionais, as seguintes seções no formato exato abaixo:
+
+                                    ### Definições
+                                    Liste definições relevantes do termo nos seguintes idiomas:
+                                    Inglês, Espanhol, Francês, Alemão, Italiano, Holandês, Português, Russo, Chinês, Japonês, Coreano, Tcheco, Polonês, Turco, Dinamarquês, Finlandês, Húngaro, Norueguês, Sueco, Grego, Croata, Árabe, Basco, Estoniano, Hebraico, Islandês, Letão, Lituano, Ucraniano.
+                                    Formato: <li><b>Idioma:</b> Definição</li>
+
+                                    ### Traduções
+                                    Traduza o termo para os mesmos idiomas listados acima.
+                                    Formato: <li><b>Idioma:</b> Tradução</li>
+
+                                    ### Consulta por traduções
+                                    Liste apenas as traduções do termo (sem nomes dos idiomas, definições ou símbolos), separadas por "|", sem repetições.
+
+                                    ### Consulta por termos relacionados
+                                    Liste apenas os termos relacionados ao termo principal (mais proximo aos sinonimos), traduzidos para os mesmos idiomas (ou mais comuns nas bases cientificas), separados por "|", sem nomes dos idiomas, definições ou símbolos, e sem repetições.
+                                ';
+
+
                                 try {
                                     $result = $client->chat()->create([
                                         'model' => 'gpt-4o-mini',
                                         'messages' => [
-                                            ['role' => 'user', 'content' => 'Liste as definições do termo '. $_REQUEST['search'] .' em Espanhol, Português, Inglês, Africaner e Francês, como se fosse um dicionário da área médica. 
-                                            Não inclua caracteres especiais, simbolos, repetições. 
-                                            Retorne apenas a definição em uma lista separada <li><b>Lingua: </b>Definição</li>.'],
+                                            ['role' => 'user', 'content' => $prompt],
                                         ],
                                     ]);
 
-                                    echo $result->choices[0]->message->content;
+                                    $resposta = $result->choices[0]->message->content;
+
+                                    // Separar as seções (isso pode ser ajustado com regex para mais precisão)
+                                    preg_match('/### Definições(.+?)### Traduções/s', $resposta, $defMatches);
+                                    preg_match('/### Traduções(.+?)### Consulta por traduções/s', $resposta, $tradMatches);
+                                    preg_match('/### Consulta por traduções(.+?)### Consulta por termos relacionados/s', $resposta, $queryTradMatches);
+                                    preg_match('/### Consulta por termos relacionados(.+)/s', $resposta, $synMatches);
+
+                                    echo "<p><b>Definições:</b><br><ul>" . trim($defMatches[1]) . "</ul></p>";
+                                    echo "<p><b>Traduções:</b><br><ul>" . trim($tradMatches[1]) . "</ul></p>";
+
+                                    // Processar para OR queries
+                                    $traducoes = explode('|', trim($queryTradMatches[1]));
+                                    $traducoes = array_map('trim', $traducoes);
+                                    $traducoes = array_unique($traducoes);
+                                    echo "<p><strong>Consulta por traduções:</strong> " . implode(" OR ", $traducoes) . "</p>";
+
+                                    $sinonimos = explode('|', trim($synMatches[1]));
+                                    $sinonimos = array_map('trim', $sinonimos);
+                                    $sinonimos = array_unique($sinonimos);
+                                    echo "<p><strong>Consulta por termos relacionados:</strong> " . implode(" OR ", $sinonimos) . "</p>";
+                                    
+
                                 } catch (\Exception $e) {
                                     echo "Erro ao processar a solicitação: " . $e->getMessage();
-                                }        
-                                ?>
-                    </p>
-                    <p><b>Traduções:</b>
-
-                    <?php
-                                try{
-                                    $result2 = $client->chat()->create([
-                                        'model' => 'gpt-4o-mini',
-                                        'messages' => [
-                                            ['role' => 'user', 'content' => 'Liste as traduções do termo '. $_REQUEST['search'] .' em Espanhol, Português, Inglês, Africaner e Francês, como se fosse um dicionário da área médica. 
-                                            Não inclua caracteres especiais, simbolos, espaços duplos, repetições. 
-                                            As traduções serão usadas em uma string de busca em bases de dados de pesquisa de artigos. 
-                                            Retorne apenas a tradução em uma lista separada por <li><b>Lingua: </b>Tradução</li>.'],
-                                        ],
-                                    ]);
-
-                                    echo $result2->choices[0]->message->content;
-                                } catch (\Exception $e) {
-                                    echo "Erro ao processar a solicitação: " . $e->getMessage();
-                                }        
-                                ?>
-                    </p>
-                    <?php
-                                
-                                $resultTraducoes = $client->chat()->create([
-                                    'model' => 'gpt-4o-mini',
-                                    'messages' => [
-                                        ['role' => 'user', 'content' => 'Liste as traduções do termo '. $_REQUEST['search'] .' em Espanhol, Português, Inglês, Africaner e Francês, como se fosse um dicionário da área médica.
-                                        As traduções serão usadas em uma string de busca em bases de dados de pesquisa de artigos. 
-                                        Não inclua caracteres especiais, simbolos, espaços duplos, repetições, definições, ou nome do idioma. 
-                                        Retorne apenas a tradução em uma lista separada por |.'],
-                                    ],
-                                ]);
-                                $traducoesOpenAI = explode('|', $resultTraducoes->choices[0]->message->content);
-                                $traducoesOpenAI = array_map('trim',  $traducoesOpenAI); // Remover espaços extras
-                                $traducoesOpenAI = array_unique( $traducoesOpenAI); // Remover duplicados
-                                // Consulta expandida para traduções
-
-                                $consultaPorTraducoes = implode(" OR ", array_unique($traducoesOpenAI));
-                                echo "<p><strong>Consulta por traduções: </strong> $consultaPorTraducoes</p>";
-                                
-                                // Buscar sinônimos via OpenAI
-                                $resultSinonimos = $client->chat()->create([
-                                    'model' => 'gpt-4o-mini',
-                                    'messages' => [
-                                        ['role' => 'user', 'content' => 'Liste os sinônimos do termo '. $_REQUEST['search'] .' em Espanhol, Português, Inglês, Africaner e Francês, como se fosse um dicionário da área médica.
-                                        Não inclua caracteres especiais, simbolos, espaços duplos, repetições, definições, nome do idioma e o termo '. $_REQUEST['search'] .'. 
-                                        Retorne apenas os sinônimos em uma lista separada por |., com maximo de 20 termos mais relevantes para pesquisa na área médica.'],
-                                    ],
-                                ]);
-
-                                // Processar a resposta
-                                $sinonimosOpenAI = explode('|', $resultSinonimos->choices[0]->message->content);
-                                $sinonimosOpenAI = array_map('trim', $sinonimosOpenAI); // Remover espaços extras
-                                $sinonimosOpenAI = array_unique($sinonimosOpenAI); // Remover duplicados
-
-                                // Consulta expandida para sinônimos
-                                $consultaPorSinonimos = implode(" OR ", $sinonimosOpenAI);
-                                echo "<p><strong>Consulta por termos relacionados: </strong> $consultaPorSinonimos</p>";
+                                }
 
                                 // Exibir sinônimos em lista
                                 /*echo "<p><strong>Sinônimos:</strong></p>";
@@ -148,23 +130,19 @@ $chat = $client->chat();
                                 echo "</ul>";
                                 */     
             
-                                // Gera links para todas as bases de dados
-                                echo '<span class="small text-body-secondary">Pesquisar por traduções: </span>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://search.scielo.org/?q=' . urlencode(implode(" OR ", $traducoesOpenAI)) . '&lang=pt&filter%5Bin%5D%5B%5D=scl" target="_blank">Scielo</a>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://pubmed.ncbi.nlm.nih.gov/?term=' . urlencode(implode(' OR ', $traducoesOpenAI)) . '" target="_blank">Pubmed</a>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://www.scopus.com/results/results.uri?sort=plf-f&src=s&sot=a&sdt=a&sl=51&origin=searchadvanced&limit=10&s=' . urlencode(implode(' OR ', $traducoesOpenAI)) . '" target="_blank">Scopus</a>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://pesquisa.bvsalud.org/portal/?output=&lang=pt&from=&sort=&format=&count=&fb=&page=1&skfp=&index=mh&q=' . urlencode(implode(' OR ', $traducoesOpenAI)) . '" target="_blank">BVS (Biblioteca Virtual em Saúde)</a>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://data.mendeley.com/research-data/?search=' . urlencode(implode(' OR ', $traducoesOpenAI)) . '" target="_blank">Mendeley Data</a>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://zenodo.org/search?l=list&p=1&s=10&sort=bestmatch&q=' . urlencode(implode(' OR ', $traducoesOpenAI)) . '" target="_blank">Zenodo</a>';
-                                echo '<br>'; 
-                                // Links para bases de dados com sinônimos
-                                echo '<span class="small text-body-secondary">Pesquisar por termos relacionados: </span>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://search.scielo.org/?q=' . urlencode($consultaPorSinonimos) . '&lang=pt&filter%5Bin%5D%5B%5D=scl" target="_blank">Scielo</a>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://pubmed.ncbi.nlm.nih.gov/?term=' . urlencode($consultaPorSinonimos) . '" target="_blank">Pubmed</a>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://www.scopus.com/results/results.uri?sort=plf-f&src=s&sot=a&sdt=a&sl=51&origin=searchadvanced&limit=10&s=' . urlencode($consultaPorSinonimos) . '" target="_blank">Scopus</a>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://pesquisa.bvsalud.org/portal/?output=&lang=pt&from=&sort=&format=&count=&fb=&page=1&skfp=&index=mh&q=' . urlencode($consultaPorSinonimos) . '" target="_blank">BVS (Biblioteca Virtual em Saúde)</a>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://data.mendeley.com/research-data/?search=' . urlencode($consultaPorSinonimos) . '" target="_blank">Mendeley Data</a>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://zenodo.org/search?l=list&p=1&s=10&sort=bestmatch&q=' . urlencode($consultaPorSinonimos) . '" target="_blank">Zenodo</a>';
+                                // Bases de dados
+                                $bases = [
+                                    'Scielo' => 'https://search.scielo.org/?q=%s&lang=pt&filter%%5Bin%%5D%%5B%%5D=scl',
+                                    'Pubmed' => 'https://pubmed.ncbi.nlm.nih.gov/?term=%s',
+                                    'Scopus' => 'https://www.scopus.com/results/results.uri?sort=plf-f&src=s&sot=a&sdt=a&sl=51&origin=searchadvanced&limit=10&s=%s',
+                                    'BVS (Biblioteca Virtual em Saúde)' => 'https://pesquisa.bvsalud.org/portal/?output=&lang=pt&from=&sort=&format=&count=&fb=&page=1&skfp=&index=mh&q=%s',
+                                    'Mendeley Data' => 'https://data.mendeley.com/research-data/?search=%s',
+                                    'Zenodo' => 'https://zenodo.org/search?l=list&p=1&s=10&sort=bestmatch&q=%s',
+                                ];
+
+                                // Gerar links para cada categoria
+                                UMLSMeSHService::gerarLinksConsulta("Pesquisar por traduções", $traducoes, $bases);
+                                UMLSMeSHService::gerarLinksConsulta("Pesquisar por termos relacionados", $sinonimos, $bases);
                                 
                                 ?>               
                 </div>
@@ -172,9 +150,9 @@ $chat = $client->chat();
 
             <?php endif; ?>
 
-            <?php if (isset($_REQUEST['Llhama'])): ?>
+            <?php if (isset($_REQUEST['Llama'])): ?>
 
-            <h3>Inteligência Artificial (IA) - Llama 3.1</h3>
+            <h3>Inteligência Artificial (IA) - llama3:8b</h3>
             <div class="card mb-3">
                 <div class="card-body">
 
@@ -184,19 +162,19 @@ $chat = $client->chat();
 
                                     // Example usage of chat
                                     $chatResponse = $chat->create([
-                                        'model' => 'llama3.1',
+                                        'model' => 'llama3:8b',
                                         'messages' => [['role' => 'user', 'content' => 'Defina de maneira extensiva:' . $_REQUEST['search'] . '']],
                                     ]);
                                     echo $chatResponse->message->content . \PHP_EOL;
                                     ?>
                     </p>
                     
-                    <h5>Inteligência Artificial (IA) - Llama 3.1 - Expande sinônimos e variações para o termo</h5>
+                    <h5>Inteligência Artificial (IA) - Llama - Expande sinônimos e variações para o termo</h5>
 
                     <?php
                                 // Example usage of chat
                                 $chatResponse4 = $chat->create([
-                                    'model' => 'llama3.1',
+                                    'model' => 'llama3:8b',
                                     'messages' => [['role' => 'user', 'content' => 'Forneça sinônimos e variações para o termo: ' . $_REQUEST['$search'] . '. Não é preciso incluir uma definição']],
                                 ]);   
                                 echo $chatResponse4->message->content . \PHP_EOL;
@@ -204,12 +182,12 @@ $chat = $client->chat();
                                 ?>
                     <br /><br />
 
-                    <h5>Inteligência Artificial (IA) - Llama 3.1 - Traduções</h5>
+                    <h5>Inteligência Artificial (IA) - Llama - Traduções</h5>
 
                     <?php
                                 // Example usage of chat
                                 $chatResponse2 = $chat->create([
-                                    'model' => 'llama3.1',
+                                    'model' => 'llama3:8b',
                                     'messages' => [['role' => 'user', 'content' => 'Liste as traduções em todos os idiomas que você conhece do termo:' . $_REQUEST['search'] . '. Não é preciso incluir uma definição']],
                                 ]);
                                 echo $chatResponse2->message->content . \PHP_EOL;
@@ -219,7 +197,7 @@ $chat = $client->chat();
                     <?php
                                 // Example usage of chat
                                 $chatResponse3 = $chat->create([
-                                    'model' => 'llama3.1',
+                                    'model' => 'llama3:8b',
                                     'messages' => [['role' => 'user', 'content' => 'Liste as traduções em todos os idiomas que você conhece do termo ' . $_REQUEST['search'] . ' em uma lista separada por |, sem incluir o idioma, somente a lista dos resultados. Não é preciso incluir uma definição. Responda somente a lista']],
                                 ]);
                                 $traducoes = explode('|', $chatResponse3->message->content);
@@ -329,7 +307,7 @@ $chat = $client->chat();
                                 echo '<a class="btn btn-primary btn-sm me-2" href="https://zenodo.org/search?l=list&p=1&s=10&sort=bestmatch&q=' . urlencode($consultaExpandida) . '" target="_blank">Zenodo</a><br>';
                             
                         } else {
-                            exibirErro("Termo não encontrado no UMLS/MeSH.");
+                            exibirErro("Termo não encontrado no UMLS/MeSH. Tente outro termo. ");
                         }
 
                             // Links para pesquisa em bases de dados por sinônimos
@@ -345,7 +323,7 @@ $chat = $client->chat();
                             }
 
                         } else {
-                            exibirErro("Termo não encontrado no UMLS/MeSH.");
+                            exibirErro("Termo não encontrado no UMLS/MeSH. Tente outro termo.");
                         }
                     } catch (\Exception $e) {
                         exibirErro("Erro ao processar a solicitação: " . $e->getMessage());
@@ -405,21 +383,6 @@ $chat = $client->chat();
                                         Medicina
                                     </label>
                                 </div>
-                                <!--
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="area" id="Agricultura"
-                                        value="Agricultura">
-                                    <label class="form-check-label" for="Agricultura">
-                                        Agricultura
-                                    </label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="area" id="Outras" value="Outras">
-                                    <label class="form-check-label" for="Outras">
-                                        Outras áreas
-                                    </label>
-                                </div>
-                                -->
                             </div>
                             <div class="col-sm"></div>
                         </div>
@@ -436,7 +399,7 @@ $chat = $client->chat();
                             </div>
                             <div class="col-sm"></div>
                         </div>
-                        <!--
+                        
                         <div class="row mt-5">
                             <div class="col-sm"></div>
                             <div class="col-sm">
@@ -468,7 +431,7 @@ $chat = $client->chat();
                             </div>
                             <div class="col-sm"></div>
                         </div>
-                        -->
+                        
                     </form>
                 </div>
             </div>
