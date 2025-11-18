@@ -8,10 +8,10 @@
       -->
     </a>
 
-    <ul class="nav">
-      <li class="nav-item"><a href="index.php" class="nav-link px-3" style="color:#577975;">Home</a></li>
-      <li class="nav-item"><a href="pdf_openai.php" class="nav-link px-3" style="color:#577975;">Análise de Artigos</a></li>
-      <li class="nav-item"><a href="sobre.php" class="nav-link px-3" style="color:#577975;">Sobre</a></li>
-    </ul>
+    <nav class="d-inline-flex mt-2 mt-md-0 ms-md-auto">
+      <a href="index.php" class="nav-link px-3" style="color:#577975;">Home</a>
+      <a href="pdf_openai.php" class="nav-link px-3" style="color:#577975;">Análise de Artigos</a>
+      <a href="sobre.php" class="nav-link px-3" style="color:#577975;">Sobre</a>
+    </nav>
   </div>
 </header>

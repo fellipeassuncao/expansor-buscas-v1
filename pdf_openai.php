@@ -6,7 +6,7 @@ ini_set("default_socket_timeout", 6000);
 
 <!DOCTYPE html>
 <html lang="pt-br" dir="ltr">
-<link rel="shortcut icon" href="/tradutor_ia2/inc/images/favicon.png" type="image/x-icon"/>
+<link rel="shortcut icon" href="/tradutor_ia3/inc/images/favicon.png" type="image/x-icon"/>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

@@ -1,28 +1,194 @@
 <?php
 
-require __DIR__ . '/vendor/autoload.php';
-require_once __DIR__ . '/inc/functions.php';
-require('inc/config.php');
+ini_set('max_execution_time', 300); // 5 minutos
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
+// Requerimentos
+require_once __DIR__ . '/inc/functions.php'; // (Necessário apenas para o Parser)
 
 $resultParserExists = Parser::parserQueryExists($_REQUEST);
 
+// ===============================================
+// 1. FUNÇÃO AUXILIAR PARA CONSUMIR A API
+// ===============================================
+function consumirApiLocal(array $request_data): array {
+    $query_params = http_build_query($request_data);
+    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+    $path = dirname($_SERVER['PHP_SELF'] ?? '');
+    $path = rtrim($path, '/');
+    $api_url = "http://{$host}{$path}/api.php?{$query_params}";
 
-use ModelflowAi\Ollama\Ollama;
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL, $api_url);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); 
+    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 290); // 10 segundos a menos que o max_execution_time
+    
+    $json_data = curl_exec($ch);
+    $error = curl_error($ch);
+    curl_close($ch);
 
-// Create a client instance
-$client = Ollama::client();
+    if ($json_data === FALSE || !empty($error)) {
+        return ["status" => "erro", "mensagem" => "Falha ao conectar à API local ({$api_url}). Erro cURL: " . $error];
+    }
+    
+    $data = json_decode($json_data, true);
+    if (json_last_error() !== JSON_ERROR_NONE) {
+        return ["status" => "erro", "mensagem" => "Erro ao decodificar JSON da API: " . json_last_error_msg() . " | Resposta: " . substr($json_data, 0, 200)];
+    }
+    return $data;
+}
 
-// Use the client
-$chat = $client->chat();
-// $completion = $client->completion();
-// $embeddings = $client->embeddings();
+// ===============================================
+// 2. CONSUMO DA API E PREPARAÇÃO
+// ===============================================
+$dados_api = [];
+if ($resultParserExists) {
+    $dados_api = consumirApiLocal($_REQUEST);
+    if (isset($dados_api['status']) && $dados_api['status'] === 'erro') {
+        $erro_api = $dados_api['mensagem'];
+    } else {
+        $erro_api = null;
+    }
+} else {
+    $erro_api = "Nenhum termo de busca informado.";
+}
 
+$termo_pesquisado = $dados_api['termo_pesquisado'] ?? $_REQUEST['search'] ?? '';
+$tempo_execucao = $dados_api['tempo_execucao'] ?? 'N/A';
+$dados = $dados_api['dados'] ?? [];
+
+$termos_separados = Parser::parserQuery($_REQUEST);
+$is_busca_composta = count($termos_separados) > 1;
+
+
+// ===============================================
+// 3. FUNÇÕES DE EXIBIÇÃO (Accordion)
+// ===============================================
+
+function renderizarBotoesLinks(string $label, array $links) {
+    if (empty($links)) return;
+    echo '<p class="card-text mb-2"><small class="text-body-secondary">' . htmlspecialchars($label) . ':</small><br>';
+    foreach ($links as $nome => $url) {
+        echo '<a class="btn btn-primary btn-sm me-2 mt-1" href="' . htmlspecialchars($url) . '" target="_blank">' . htmlspecialchars($nome) . '</a>';
+    }
+    echo '</p>';
+}
+
+function renderizarCardInterno(array $dados) {
+    if (isset($dados['status']) && $dados['status'] !== 'sucesso') {
+        echo '<div class="alert alert-warning mb-0"><strong>Termo:</strong> ' . htmlspecialchars($dados['termo'] ?? 'N/A') . '<br><strong>Mensagem:</strong> ' . htmlspecialchars($dados['mensagem'] ?? 'Erro desconhecido.') . '</div>';
+        return;
+    }
+    if (empty($dados) || !isset($dados['termo'])) return;
+
+    $termo = htmlspecialchars($dados['termo']);
+    $cui = $dados['CUI'] ?? null;
+    $definicoes = $dados['definicoes'] ?? [];
+    $traducoes = $dados['traducoes'] ?? [];
+    $sinonimos = $dados['sinonimos / relacionados'] ?? [];
+    $consulta_traducoes = $dados['consulta_traducoes'] ?? '';
+    $consulta_sinonimos = $dados['consulta_sinonimos / relacionados'] ?? '';
+    $links_traducoes = $dados['links_busca_traducoes'] ?? [];
+    $links_sinonimos = $dados['links_busca_sinonimos / relacionados'] ?? [];
+
+    echo '<h5 class="card-title">' . $termo . '</h5>';
+    if (!empty($cui)) {
+        echo '<p class="card-text text-muted" style="font-size: 0.9em;"><strong>CUI:</strong> ' . htmlspecialchars($cui) . '</p>';
+    }
+
+    if (!empty($definicoes)) {
+        echo '<h6>Definições</h6><ul>';
+        foreach ($definicoes as $idioma => $definicao) {
+            if ($idioma === 'Link' && filter_var($definicao, FILTER_VALIDATE_URL)) {
+                echo '<li><a href="' . htmlspecialchars($definicao) . '" target="_blank">Ver artigo na Wikipédia</a></li>';
+            } elseif (strlen($idioma) < 4) { // Assume que é uma descrição do Wikidata (ex: 'en', 'pt')
+                echo '<li><strong>' . htmlspecialchars($idioma) . ':</strong> ' . htmlspecialchars($definicao) . '</li>';
+            } else {
+                if (strip_tags($definicao) !== $definicao) {
+                    echo '<li>' . $definicao . '</li>'; 
+                } else {
+                    echo '<li><strong>' . htmlspecialchars($idioma) . ':</strong> ' . htmlspecialchars($definicao) . '</li>';
+                }
+            }
+        }
+        echo '</ul>';
+    }
+
+    if (!empty($traducoes)) {
+        echo '<h6>Traduções</h6><ul>';
+        foreach ($traducoes as $idioma => $listaTraducoes) {
+            echo '<li><strong>' . htmlspecialchars($idioma) . ':</strong> ' . htmlspecialchars(implode(', ', $listaTraducoes)) . '</li>';
+        }
+        echo '</ul>';
+    }
+
+    if (!empty($sinonimos)) {
+        echo '<h6>Sinônimos / Relacionados</h6><ul>';
+        foreach ($sinonimos as $idioma => $listaSinonimos) {
+            echo '<li><strong>' . htmlspecialchars($idioma) . ':</strong> ' . htmlspecialchars(implode(', ', $listaSinonimos)) . '</li>';
+        }
+        echo '</ul>';
+    }
+    
+    if (!empty($links_traducoes) || !empty($links_sinonimos)) {
+         echo '<hr>';
+         if (!empty($consulta_traducoes)) {
+             echo '<p class="card-text mb-1"><strong>Consulta (Traduções):</strong><br><code style="font-size: 0.85em;">' . htmlspecialchars($consulta_traducoes) . '</code></p>';
+         }
+         renderizarBotoesLinks('Pesquisar por Traduções', $links_traducoes);
+         
+         if (!empty($consulta_sinonimos)) {
+             echo '<p class="card-text mt-3 mb-1"><strong>Consulta (Sinônimos / Relacionados):</strong><br><code style="font-size: 0.85em;">' . htmlspecialchars($consulta_sinonimos) . '</code></p>';
+         }
+         renderizarBotoesLinks('Pesquisar por Sinônimos / Relacionados', $links_sinonimos);
+    }
+}
+
+function renderizarItemAccordion(string $titulo, string $id, $dados, bool $aberto = false) {
+    if (empty($dados)) return; 
+    
+    $show = $aberto ? 'show' : '';
+    $collapsed = $aberto ? '' : 'collapsed';
+
+    echo '<div class="accordion-item">';
+    echo '  <h2 class="accordion-header" id="heading-' . $id . '">';
+    echo '    <button class="accordion-button ' . $collapsed . '" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-' . $id . '" aria-expanded="' . ($aberto ? 'true' : 'false') . '" aria-controls="collapse-' . $id . '">';
+    echo htmlspecialchars($titulo);
+    echo '    </button>';
+    echo '  </h2>';
+    echo '  <div id="collapse-' . $id . '" class="accordion-collapse collapse ' . $show . '" aria-labelledby="heading-' . $id . '" data-bs-parent="#accordionResultados">';
+    echo '    <div class="accordion-body">';
+    
+    if (isset($dados['status'])) {
+        renderizarCardInterno($dados);
+    } elseif (is_array($dados) && isset($dados[0])) {
+        foreach ($dados as $index => $item) {
+            echo '<div class="card mb-3">';
+            echo '  <div class="card-body">';
+            renderizarCardInterno($item);
+            echo '  </div>';
+            echo '</div>';
+            if ($index < count($dados) - 1) {
+                echo '<hr class="my-3">';
+            }
+        }
+    }
+    
+    echo '    </div>'; 
+    echo '  </div>'; 
+    echo '</div>'; 
+}
+
+// ===============================================
+// 4. ESTRUTURA HTML E EXIBIÇÃO
+// ===============================================
 ?>
-
-
 <!doctype html>
 <html lang="pt-BR">
-
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,423 +196,103 @@ $chat = $client->chat();
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
 </head>
-
 <body>
+    
     <?php include_once('inc/header_secondary.php'); ?>
-    <div class="container">
+    <div class="container my-4">
         <main>         
             
             <?php if ($resultParserExists): ?>
 
             <div class="alert alert-info" role="alert">
-                Você pesquisou por: <?php echo $_REQUEST['search'] ?>
+                Você pesquisou por: <strong><?= htmlspecialchars($termo_pesquisado) ?></strong>
+                <span class="float-end">Tempo de execução da API: <?= $tempo_execucao ?>s</span>
             </div>
-            <?php
-                //sleep(1); // Simula um processamento demorado
-                $tempo = microtime(true) - $_SERVER["REQUEST_TIME_FLOAT"];
-                // Formata o tempo para exibir 4 casas decimais
-                $tempoFormatado = number_format($tempo, 4, '.', '');
-            ?>
-            <?php Parser::parserQuery($_REQUEST); 
-                ?>
-
-            <?php if (count(Parser::parserQuery($_REQUEST)) == 1): ?>
-
-            <?php if (isset($_REQUEST['ChatGPT'])): ?>
-
-            <h3>Inteligência Artificial (IA) - ChatGPT</h3>
-            <div class="card mb-3">
-                
-                <div class="card-body">
-                    <h5><?= htmlspecialchars($_REQUEST['search']) ?></h5>
-                        <?php
-
-                                $yourApiKey = OPENAI_API_KEY;
-                                $client = OpenAI::client($yourApiKey);
-
-                                $prompt = '
-                                    Considere o termo "' . $_REQUEST['search'] . '" no contexto de um tesauro da área médica como o MeSH.
-
-                                    Retorne, sem repetir o termo principal e sem explicações adicionais, as seguintes seções no formato exato abaixo:
-
-                                    ### Definições
-                                    Liste definições relevantes do termo nos seguintes idiomas:
-                                    Inglês, Espanhol, Francês, Alemão, Italiano, Holandês, Português, Russo, Chinês, Japonês, Coreano, Tcheco, Polonês, Turco, Dinamarquês, Finlandês, Húngaro, Norueguês, Sueco, Grego, Croata, Árabe, Basco, Estoniano, Hebraico, Islandês, Letão, Lituano, Ucraniano.
-                                    Formato: <li><b>Idioma:</b> Definição</li>
-
-                                    ### Traduções
-                                    Traduza o termo para os mesmos idiomas listados acima.
-                                    Formato: <li><b>Idioma:</b> Tradução</li>
-
-                                    ### Consulta por traduções
-                                    Liste apenas as traduções do termo (sem nomes dos idiomas, definições ou símbolos), separadas por "|", sem repetições.
-
-                                    ### Consulta por termos relacionados
-                                    Liste apenas os termos relacionados ao termo principal (mais proximo aos sinonimos), traduzidos para os mesmos idiomas (ou mais comuns nas bases cientificas), separados por "|", sem nomes dos idiomas, definições ou símbolos, e sem repetições.
-                                ';
-
-
-                                try {
-                                    $result = $client->chat()->create([
-                                        'model' => 'gpt-4o-mini',
-                                        'messages' => [
-                                            ['role' => 'user', 'content' => $prompt],
-                                        ],
-                                    ]);
-
-                                    $resposta = $result->choices[0]->message->content;
-
-                                    // Separar as seções (isso pode ser ajustado com regex para mais precisão)
-                                    preg_match('/### Definições(.+?)### Traduções/s', $resposta, $defMatches);
-                                    preg_match('/### Traduções(.+?)### Consulta por traduções/s', $resposta, $tradMatches);
-                                    preg_match('/### Consulta por traduções(.+?)### Consulta por termos relacionados/s', $resposta, $queryTradMatches);
-                                    preg_match('/### Consulta por termos relacionados(.+)/s', $resposta, $synMatches);
-
-                                    echo "<p><b>Definições:</b><br><ul>" . trim($defMatches[1]) . "</ul></p>";
-                                    echo "<p><b>Traduções:</b><br><ul>" . trim($tradMatches[1]) . "</ul></p>";
-
-                                    // Processar para OR queries
-                                    $traducoes = explode('|', trim($queryTradMatches[1]));
-                                    $traducoes = array_map('trim', $traducoes);
-                                    $traducoes = array_unique($traducoes);
-                                    echo "<p><strong>Consulta por traduções:</strong> " . implode(" OR ", $traducoes) . "</p>";
-
-                                    $sinonimos = explode('|', trim($synMatches[1]));
-                                    $sinonimos = array_map('trim', $sinonimos);
-                                    $sinonimos = array_unique($sinonimos);
-                                    echo "<p><strong>Consulta por termos relacionados:</strong> " . implode(" OR ", $sinonimos) . "</p>";
-                                    
-
-                                } catch (\Exception $e) {
-                                    echo "Erro ao processar a solicitação: " . $e->getMessage();
-                                }
-
-                                // Exibir sinônimos em lista
-                                /*echo "<p><strong>Sinônimos:</strong></p>";
-                                echo "<ul>";
-                                foreach ($sinonimosOpenAI as $sinonimo) {
-                                    echo "<li>$sinonimo</li>";
-                                }
-                                echo "</ul>";
-                                */     
             
-                                // Bases de dados
-                                $bases = [
-                                    'Scielo' => 'https://search.scielo.org/?q=%s&lang=pt&filter%%5Bin%%5D%%5B%%5D=scl',
-                                    'Pubmed' => 'https://pubmed.ncbi.nlm.nih.gov/?term=%s',
-                                    'Scopus' => 'https://www.scopus.com/results/results.uri?sort=plf-f&src=s&sot=a&sdt=a&sl=51&origin=searchadvanced&limit=10&s=%s',
-                                    'BVS (Biblioteca Virtual em Saúde)' => 'https://pesquisa.bvsalud.org/portal/?output=&lang=pt&from=&sort=&format=&count=&fb=&page=1&skfp=&index=mh&q=%s',
-                                    'Mendeley Data' => 'https://data.mendeley.com/research-data/?search=%s',
-                                    'Zenodo' => 'https://zenodo.org/search?l=list&p=1&s=10&sort=bestmatch&q=%s',
-                                ];
-
-                                // Gerar links para cada categoria
-                                UMLSMeSHService::gerarLinksConsulta("Pesquisar por traduções", $traducoes, $bases);
-                                UMLSMeSHService::gerarLinksConsulta("Pesquisar por termos relacionados", $sinonimos, $bases);
-                                
-                                ?>               
+            <?php if ($erro_api): ?>
+                <div class="alert alert-danger" role="alert">
+                    <strong>Erro Fatal:</strong> <?= htmlspecialchars($erro_api) ?>
                 </div>
-            </div>
-
-            <?php endif; ?>
-
-            <?php if (isset($_REQUEST['Llama'])): ?>
-
-            <h3>Inteligência Artificial (IA) - llama3:8b</h3>
-            <div class="card mb-3">
-                <div class="card-body">
-
-
-                    <p><b>Definição:</b>
-                        <?php
-
-                                    // Example usage of chat
-                                    $chatResponse = $chat->create([
-                                        'model' => 'llama3:8b',
-                                        'messages' => [['role' => 'user', 'content' => 'Defina de maneira extensiva:' . $_REQUEST['search'] . '']],
-                                    ]);
-                                    echo $chatResponse->message->content . \PHP_EOL;
-                                    ?>
-                    </p>
-                    
-                    <h5>Inteligência Artificial (IA) - Llama - Expande sinônimos e variações para o termo</h5>
-
-                    <?php
-                                // Example usage of chat
-                                $chatResponse4 = $chat->create([
-                                    'model' => 'llama3:8b',
-                                    'messages' => [['role' => 'user', 'content' => 'Forneça sinônimos e variações para o termo: ' . $_REQUEST['$search'] . '. Não é preciso incluir uma definição']],
-                                ]);   
-                                echo $chatResponse4->message->content . \PHP_EOL;
-
-                                ?>
-                    <br /><br />
-
-                    <h5>Inteligência Artificial (IA) - Llama - Traduções</h5>
-
-                    <?php
-                                // Example usage of chat
-                                $chatResponse2 = $chat->create([
-                                    'model' => 'llama3:8b',
-                                    'messages' => [['role' => 'user', 'content' => 'Liste as traduções em todos os idiomas que você conhece do termo:' . $_REQUEST['search'] . '. Não é preciso incluir uma definição']],
-                                ]);
-                                echo $chatResponse2->message->content . \PHP_EOL;
-
-                                ?>
-                    <br /><br />
-                    <?php
-                                // Example usage of chat
-                                $chatResponse3 = $chat->create([
-                                    'model' => 'llama3:8b',
-                                    'messages' => [['role' => 'user', 'content' => 'Liste as traduções em todos os idiomas que você conhece do termo ' . $_REQUEST['search'] . ' em uma lista separada por |, sem incluir o idioma, somente a lista dos resultados. Não é preciso incluir uma definição. Responda somente a lista']],
-                                ]);
-                                $traducoes = explode('|', $chatResponse3->message->content);
-                                echo '<span class="small text-body-secondary">Pesquisar por traduções:</span>';
-                                echo '<a href="https://search.scielo.org/?q=' . implode(" OR ", $traducoes) . '&lang=pt&filter%5Bin%5D%5B%5D=scl" target="_blank">Scielo</a> - ';
-                                echo '<a href="https://pubmed.ncbi.nlm.nih.gov/?term=' . implode(' OR ', $traducoes) . '" target="_blank">Pubmed</a> - ';
-                                echo '<a href="https://www.scopus.com/results/results.uri?sort=plf-f&src=s&sot=a&sdt=a&sl=51&origin=searchadvanced&limit=10&s=' . implode(' OR ', $traducoes) . '" target="_blank">Scopus</a> - ';
-                                echo '<a href="https://pesquisa.bvsalud.org/portal/?output=&lang=pt&from=&sort=&format=&count=&fb=&page=1&skfp=&index=mh&q=' . implode(' OR ', $traducoes) . '" target="_blank">BVS (Biblioteca Virtual em Saúde)</a>';
-
-                                ?>
-                </div>
-            </div>
-
-            <?php endif; ?>
-            <h3>Mesh Exato</h3>
-            <div class="card mb-3">
-                <div class="card-body">
-                    <?php
-                    // Função para exibir mensagens de erro
-                    function exibirErro($mensagem) {
-                        echo "<p class='text-danger'><strong>Erro:</strong> $mensagem</p>";
-                    }
-
-                    try {
-                        // Verifica se o termo foi informado
-                        if (!isset($_REQUEST['search']) || empty(trim($_REQUEST['search']))) {
-                            exibirErro("Termo não informado.");
-                            exit;
-                        }
-
-                        // Sanitiza o termo de busca
-                        $termo = htmlspecialchars(trim($_REQUEST['search']));
-
-                        // Verifica se a classe UMLSMeSHService existe
-                        if (!class_exists('UMLSMeSHService')) {
-                            exibirErro("Classe UMLSMeSHService não encontrada.");
-                            exit;
-                        }
-
-                        // Instancia a classe com a chave da API
-                        $umls = new UMLSMeSHService(MESH_API_KEY);
-
-                        // Busca o CUI do termo fornecido
-                        $cui = $umls->buscarCUI($termo);
-                        if ($cui) {
-                            // Exibe o termo e o CUI
-                            echo "<h5>$termo</h5>";
-                            echo "<p><strong>CUI encontrado:</strong> $cui</p>";
-
-                            // Processar definições
-                            $definicoes = $umls->buscarDefinicoes($cui);
-                            if (!empty($definicoes)) {
-                                echo "<p><strong>Definições:</strong></p>";
-                                echo "<ul>";
-                                foreach ($definicoes as $definicao) {
-                                    echo "<li>$definicao</li>";
-                                }
-                                echo "</ul>";
-                            } else {
-                                echo "<p>Nenhuma definição encontrada.</p>";
-                            }
-
-                            // Processar traduções
-                            $traducoes = $umls->buscarTraducoes($cui);
-                            if (!empty($traducoes)) {
-                                echo "<p><strong>Traduções:</strong></p>";
-                                echo "<ul>";
-                                foreach ($traducoes as $idioma => $traducao) {
-                                    echo "<li><strong>$idioma:</strong> " . implode(", ", $traducao) . "</li>";
-                                }
-                                echo "</ul>";
-                            } else {
-                                echo "<p>Nenhuma tradução encontrada.</p>";
-                            }
-                            
-                            // Processar sinônimos
-                            $sinonimos = $umls->buscarSinonimos($cui);
-                            $sinonimosAchatados = $umls->achatarArray($sinonimos);
-                            $sinonimosUnicos = array_unique($sinonimosAchatados);
-
-                            // Construir consulta expandida
-                            $consultaExpandida = [$termo];
-                            $consultaExpandida = array_merge($consultaExpandida, $sinonimosUnicos);
-
-                            if (!empty($traducoes)) {
-                                $traducoesAchatadas = $umls->achatarArray($traducoes);
-                                $consultaExpandida = array_merge($consultaExpandida, $traducoesAchatadas);
-                            }
-
-                            // Exibir consulta expandida
-                            $consultaExpandida = implode(" OR ", array_unique($consultaExpandida));
-                            echo "<p><strong>Consulta por traduções:</strong> $consultaExpandida</p>";
-
-                             // Exibir consulta por sinônimos
-                             if (!empty($sinonimosUnicos)) {
-                                echo "<p><strong>Consulta por termos relacionados:</strong> " . implode(" OR ", $sinonimosUnicos) . "</p>";
-                            }
-
-                            // Links para pesquisa em bases de dados por idioma
-                            if (!empty($consultaExpandida)){
-                                echo '<span class="small text-body-secondary">Pesquisar por traduções:</span>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://search.scielo.org/?q=' . urlencode($consultaExpandida) . '&lang=pt&filter%5Bin%5D%5B%5D=scl" target="_blank">Scielo</a>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://pubmed.ncbi.nlm.nih.gov/?term=' . urlencode($consultaExpandida) . '" target="_blank">Pubmed</a>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://www.scopus.com/results/results.uri?sort=plf-f&src=s&sot=a&sdt=a&sl=51&origin=searchadvanced&limit=10&s=' . urlencode($consultaExpandida) . '" target="_blank">Scopus</a>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://pesquisa.bvsalud.org/portal/?output=&lang=pt&from=&sort=&format=&count=&fb=&page=1&skfp=&index=mh&q=' . urlencode($consultaExpandida) . '" target="_blank">BVS (Biblioteca Virtual em Saúde)</a>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://data.mendeley.com/research-data/?search=' . urlencode($consultaExpandida) . '" target="_blank">Mendeley Data</a>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://zenodo.org/search?l=list&p=1&s=10&sort=bestmatch&q=' . urlencode($consultaExpandida) . '" target="_blank">Zenodo</a><br>';
-                            
-                        } else {
-                            exibirErro("Termo não encontrado no UMLS/MeSH. Tente outro termo. ");
-                        }
-
-                            // Links para pesquisa em bases de dados por sinônimos
-                            if (!empty($sinonimosUnicos)) {
-                                $consultaSinonimos = implode(" OR ", $sinonimosUnicos);
-                                echo '<span class="small text-body-secondary">Pesquisar por termos relacionados:</span>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://search.scielo.org/?q=' . urlencode($consultaSinonimos) . '" target="_blank">Scielo</a>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://pubmed.ncbi.nlm.nih.gov/?term=' . urlencode($consultaSinonimos) . '" target="_blank">Pubmed</a>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://www.scopus.com/results/results.uri?sort=plf-f&src=s&sot=a&sdt=a&sl=51&origin=searchadvanced&limit=10&s=' . urlencode($consultaSinonimos) . '" target="_blank">Scopus</a>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://pesquisa.bvsalud.org/portal/?output=&lang=pt&from=&sort=&format=&count=&fb=&page=1&skfp=&index=mh&q=' . urlencode($consultaSinonimos) . '" target="_blank">BVS (Biblioteca Virtual em Saúde)</a>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://data.mendeley.com/research-data/?search=' . urlencode($consultaSinonimos) . '" target="_blank">Mendeley Data</a>';
-                                echo '<a class="btn btn-primary btn-sm me-2" href="https://zenodo.org/search?l=list&p=1&s=10&sort=bestmatch&q=' . urlencode($consultaSinonimos) . '" target="_blank">Zenodo</a>';
-                            }
-
-                        } else {
-                            exibirErro("Termo não encontrado no UMLS/MeSH. Tente outro termo.");
-                        }
-                    } catch (\Exception $e) {
-                        exibirErro("Erro ao processar a solicitação: " . $e->getMessage());
-                    }
-                    ?>
-                </div>
-            </div>
-
-            <?php if ($_REQUEST['area'] == 'Medicina'): ?>
-            <h3>DECS Exato</h3>
-            <?php DadosExternos::exatoDECS($_REQUEST['search']); ?>
-
-            <h3>DECS Busca</h3>
-            <?php DadosExternos::DECS($_REQUEST['search']); ?>
-            <?php endif; ?>
-
-            <?php if ($_REQUEST['area'] == 'Agricultura'): ?>
-            <h3>AGROVOC</h3>
-            <?php DadosExternos::AGROVOC($_REQUEST['search']); ?>
-            <?php endif; ?>
-
-            <h3>Wikipédia</h3>
-            <?php DadosExternos::Wikipedia($_REQUEST['search']); ?>
             <?php else: ?>
 
-            <h3>DECS Exato</h3>
-            <?php if ($_REQUEST['area'] == 'Medicina') {
-                        DadosExternos::exatoDECSComposto(Parser::parserQuery($_REQUEST));
-                    }
-                    ?>
+                <div class="accordion" id="accordionResultados">
+                
+                <?php if ($is_busca_composta): // --- MODO BUSCA COMPOSTA --- ?>
+                    
+                    <h3 class="h4 mb-3">Resultados de IA (Composto)</h3>
+                    <?php renderizarItemAccordion("IA - ChatGPT (OpenAI)", "chatgpt_composto", $dados['chatgpt_composto'] ?? null, true); ?>
+                    <?php renderizarItemAccordion("IA - Grok (x.ai)", "grok_composto", $dados['grok_composto'] ?? null); ?>
+                    <?php renderizarItemAccordion("IA - Mistral (Local)", "mistral_composto", $dados['mistral_composto'] ?? null); ?>
+                    <?php renderizarItemAccordion("IA - Llama (Local)", "llama_composto", $dados['llama_composto'] ?? null); ?>
+                    
+                    <h3 class="h4 my-3">Tesauros (Busca Exata Composta)</h3>
+                    <?php renderizarItemAccordion("MeSH/UMLS (Composto)", "meshComposto", $dados['mesh_umls_composto'] ?? null); ?>
+                    <?php renderizarItemAccordion("DECS Exato (Composto)", "decsComposto", $dados['decs_composto'] ?? null); ?>
+                    <?php renderizarItemAccordion("AGROVOC (Composto)", "agrovocComposto", $dados['agrovoc_composto'] ?? null); ?>
+                    <?php renderizarItemAccordion("Tesauro da UNESCO (Composto)", "unescoComposto", $dados['unesco_composto'] ?? null); ?>
+                    
+                    <h3 class="h4 my-3">Fontes de Descoberta (Composto)</h3>
+                    <?php renderizarItemAccordion("Wikidata (Composto)", "wikidataComposto", $dados['wikidata_composto'] ?? null); ?>
+                    <?php renderizarItemAccordion("Wikipedia (Composto)", "wikiComposto", $dados['wikipedia_composto'] ?? null); ?>
+                    <?php renderizarItemAccordion("DECS Busca (Palavra-chave)", "decsBuscaComposto", $dados['decs_busca_composto'] ?? null); // <-- ADICIONADO ?>
+                    
+                <?php else: // --- MODO BUSCA SIMPLES --- ?>
 
-            <h3>Wikipédia</h3>
-            <?php DadosExternos::WikipediaComposto(Parser::parserQuery($_REQUEST));
-                    ?>
+                    <h3 class="h4 mb-3">Resultados de IA</h3>
+                    <?php renderizarItemAccordion("IA - ChatGPT (OpenAI)", "chatgpt", $dados['chatgpt'] ?? null, true); ?>
+                    <?php renderizarItemAccordion("IA - Grok (x.ai)", "grok", $dados['grok'] ?? null); ?>
+                    <?php renderizarItemAccordion("IA - Mistral (Local)", "mistral", $dados['mistral'] ?? null); ?>
+                    <?php renderizarItemAccordion("IA - Llama (Local)", "llama", $dados['llama'] ?? null); ?>
+
+                    <h3 class="h4 my-3">Tesauros (Busca Exata)</h3>
+                    <?php renderizarItemAccordion("MeSH/UMLS Exato", "mesh", $dados['mesh_umls'] ?? null); ?>
+                    <?php renderizarItemAccordion("DECS Exato", "decs", $dados['decs'] ?? null); ?>
+                    <?php renderizarItemAccordion("AGROVOC", "agrovoc", $dados['agrovoc'] ?? null); ?>
+                    <?php renderizarItemAccordion("Tesauro da UNESCO", "unesco", $dados['unesco'] ?? null); ?>
+
+                    <h3 class="h4 my-3">Fontes de Descoberta (Busca Ampla)</h3>
+                    <?php renderizarItemAccordion("Wikidata (Desambiguador)", "wikidata", $dados['wikidata'] ?? null); ?>
+                    <?php renderizarItemAccordion("DECS Busca (Palavra-chave)", "decsBusca", $dados['decs_busca'] ?? null); ?>
+                    <?php renderizarItemAccordion("Wikipedia", "wiki", $dados['wikipedia'] ?? null); ?>
+
+                <?php endif; ?>
+                
+                </div> <?php 
+                $erros_processamento = array_filter($dados, function($key) {
+                    return strpos($key, '_processamento') !== false;
+                }, ARRAY_FILTER_USE_KEY);
+                
+                if (!empty($erros_processamento)):
+                ?>
+                <h4 class="mt-4">Erros de Processamento</h4>
+                <div class="alert alert-danger">
+                    <ul>
+                    <?php foreach ($erros_processamento as $key => $erro): ?>
+                        <li><strong><?= htmlspecialchars(str_replace('_processamento', '', $key)) ?>:</strong> <?= htmlspecialchars($erro['mensagem'] ?? 'Erro desconhecido') ?></li>
+                    <?php endforeach; ?>
+                    </ul>
+                </div>
+                <?php endif; ?>
+
             <?php endif; ?>
 
             <?php else: ?>
 
             <div class="alert alert-warning" role="alert">
                 <h4 class="alert-heading">Não foi informado nenhum termo de busca</h4>
-                <p>Você pode refazer sua busca</p>
+                <p>Você pode refazer sua busca usando o formulário <a href="index.php">na página inicial</a>.</p>
                 <hr>
-                <div class="row justify-content-center central-container">
-                    <form action="resultado.php" method="post">
-                        <div class="input-group mb-3">
-                            <input type="text" class="form-control" placeholder="Buscar..." name="search">
-                            <button class="btn btn-primary" type="submit">Buscar</button>
-                        </div>
-                        <div class="row">
-                            <div class="col-sm"></div>
-                            <div class="col-sm">
-                                <h4>Área principal de busca</h4>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="area" id="Medicina"
-                                        value="Medicina" checked>
-                                    <label class="form-check-label" for="Medicina">
-                                        Medicina
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="col-sm"></div>
-                        </div>
-                        <div class="row mt-5">
-                            <div class="col-sm"></div>
-                            <div class="col-sm">
-                                <h5>Usar Inteligência Artificial (ChatGPT)?</h5>
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" role="switch" id="ChatGPTSwitch"
-                                        name="ChatGPT">
-                                    <label class="form-check-label" for="ChatGPTSwitch">Sim</label>
-                                </div>
-
-                            </div>
-                            <div class="col-sm"></div>
-                        </div>
-                        
-                        <div class="row mt-5">
-                            <div class="col-sm"></div>
-                            <div class="col-sm">
-                                <h5>Usar Inteligência Artificial (Llama 3.1)? (Pode aumentar bastante o tempo de
-                                    resposta
-                                    necessário)
-                                </h5>
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" role="switch" id="LlamaSwitch"
-                                        name="Lhama">
-                                    <label class="form-check-label" for="LlamaSwitch">Sim</label>
-                                </div>
-
-                            </div>
-                            <div class="col-sm"></div>
-                        </div>
-                        <div class="row mt-5">
-                            <div class="col-sm"></div>
-                            <div class="col-sm">
-                                <h5>Usar Inteligência Artificial (Deep Seek R1-8B)? (Pode aumentar bastante o tempo de
-                                    resposta necessário)
-                                </h5>
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" role="switch" id="DeepSeekSwitch"
-                                        name="DeepSeekR18B">
-                                    <label class="form-check-label" for="DeepSeekSwitch">Sim</label>
-                                </div>
-
-                            </div>
-                            <div class="col-sm"></div>
-                        </div>
-                        
-                    </form>
-                </div>
+                <a href="index.php" class="btn btn-primary">Voltar ao Início</a>
             </div>
 
             <?php endif; ?>
 
         </main>
-
         <?php include_once('inc/footer.php'); ?>
     </div>
-
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous">
     </script>
 </body>
-
 </html>

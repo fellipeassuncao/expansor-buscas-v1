@@ -1,6 +1,6 @@
 <!DOCTYPE HTML>
 <html lang="pt-br">
-<link rel="shortcut icon" href="/tradutor_ia2/inc/images/favicon.ico" type="image/x-icon"/>
+<link rel="shortcut icon" href="/tradutor_ia3/inc/images/favicon.ico" type="image/x-icon"/>
 <head>
     <?php
     ini_set('display_errors', 1);

@@ -1,7 +1,7 @@
 <header>
     <div class="d-flex flex-column flex-md-row align-items-center pb-3 mb-4 border-bottom container">
         
-        <a href="/tradutor_ia2/" class="d-flex align-items-center link-body-emphasis text-decoration-none">
+        <a href="/tradutor_ia3/" class="d-flex align-items-center link-body-emphasis text-decoration-none">
             <img src="inc/images/expansor.png" height="60px">
         </a>
         
