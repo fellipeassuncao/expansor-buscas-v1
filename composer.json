@@ -1,28 +1,24 @@
 {
     "name": "trmurakami/tradutor_ia",
-    "autoload": {
-        "psr-4": {
-            "Trmurakami\\TradutorIa\\": "src/"
-        }
-    },
+    "description": "Expansor de Consultas de Pesquisa Multilíngue",
+    "type": "project",
+    "license": "MIT",
     "authors": [
-        {
-            "name": "Tiago Murakami",
-            "email": "trmurakami@gmail.com",
-			"name": "Felipe Moreira de Assunção",
-			"email": "felipemoreira@ufmg.br"
-        }
+        { "name": "Tiago Rodrigo Marçal Murakami" },
+        { "name": "Felipe Moreira de Assunção" },
+        { "name": "Maria Elisabeth Vasconcellos Monteiro" },
+        { "name": "Fabiano Couto Corrêa da Silva" }
     ],
     "require": {
-        "modelflow-ai/ollama": "^0.1.0",
-        "openai-php/client": "^0.10.3",
-        "nyholm/psr7": "^1.8",
+        "php": ">=8.2",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "ext-simplexml": "*",
         "guzzlehttp/guzzle": "^7.9",
-        "jcobhams/newsapi": "^1.0"
+        "openai-php/client": "^0.22"
     },
     "config": {
-        "allow-plugins": {
-            "php-http/discovery": true
-        }
+        "platform": { "php": "8.2.0" },
+        "allow-plugins": { "php-http/discovery": true }
     }
 }

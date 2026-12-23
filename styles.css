@@ -1,30 +1,123 @@
-/* styles.css */
-
-/* Estilos para centralizar o conteúdo */
-.central-container {
-    min-height: 40vh; /* Alterado para min-height para garantir flexibilidade */
-    display: flex;
-    justify-content: center;
-    align-items: center;
+/* Estilo comum às três páginas */
+:root {
+    --marca: #2c7d74;
+    --marca-escura: #235f58;
+    --titulo: #2c3e50;
+    --borda: #dfe5e4;
+    --fundo: #f6f8f8;
 }
 
-/* Estilos para o sticky footer */
-html, body {
-    font-family: Arial, sans-serif;
-    line-height: 1.6;
-    height: 100%;
-    margin: 0;
-}
-.wrapper {
+body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    background: var(--fundo);
+    line-height: 1.6;
 }
-.content {
-    flex: 1;
+main { flex: 1; }
+h1, h2, h3, h4 { color: var(--titulo); font-weight: 700; }
+main a:not(.btn) { color: var(--marca); }
+.text-brand { color: var(--marca); }
+.lead { font-size: 1.15rem; }
+
+/* Barra do menu, igual em todas as páginas */
+.barra { background: #fff; border-top: 4px solid var(--marca); border-bottom: 1px solid var(--borda); }
+.barra .container { min-height: 68px; }
+.barra .nav-link { color: var(--titulo); font-weight: 500; margin-left: 1.5rem; padding: .25rem 0; border-bottom: 2px solid transparent; }
+.barra .nav-link:hover, .barra .nav-link[aria-current] { color: var(--marca); border-bottom-color: var(--marca); }
+
+/* Mesma largura em todas as páginas, incluindo a barra */
+.barra .container, main.container { max-width: 920px; }
+
+/* Espaço entre as partes da página */
+.pagina { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+.parte { margin-bottom: 1.5rem; }
+
+/* Bloco: mesma borda, canto e respiro em todas as páginas */
+.bloco,
+.accordion-item {
+    background: #fff;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
 }
-footer {
-    background-color: #f8f9fa;
-    padding: 1rem 0;
-    text-align: center;
+.bloco { padding: 1.75rem; height: 100%; }
+.bloco > :last-child { margin-bottom: 0; }
+.bloco h2 { font-size: 1.35rem; margin-bottom: 1rem; }
+.bloco h3 { font-size: 1.05rem; }
+.opcao {
+    background: var(--fundo);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    height: 100%;
+}
+.opcao h2 { font-size: 1.05rem; margin-bottom: .5rem; }
+.citacao { font-size: .95rem; overflow-wrap: anywhere; }
+.bloco h3:not(:first-child) { margin-top: 1.5rem; }
+.passo h3, .equipe h3, .bloco .passo h3 { margin-top: 0 !important; }
+.bloco pre { background: var(--fundo); border-radius: 8px; padding: 1rem; }
+
+/* Página inicial: logo sobre a busca, em fundo branco */
+.pagina-inicial { background: #fff; }
+.inicio { padding: 1rem 0 2.5rem; }
+.inicio .logo { width: 340px; max-width: 80%; height: auto; }
+
+/* Botões e campos */
+.btn-primary {
+    --bs-btn-bg: var(--marca);
+    --bs-btn-border-color: var(--marca);
+    --bs-btn-hover-bg: var(--marca-escura);
+    --bs-btn-hover-border-color: var(--marca-escura);
+    --bs-btn-active-bg: var(--marca-escura);
+    --bs-btn-active-border-color: var(--marca-escura);
+}
+.form-check-input:checked { background-color: var(--marca); border-color: var(--marca); }
+.form-control:focus, .form-check-input:focus, .accordion-button:focus {
+    border-color: var(--marca);
+    box-shadow: 0 0 0 .2rem rgba(44, 125, 116, .2);
+}
+
+/* Passos e equipe (Sobre) */
+.passo { display: flex; gap: 1rem; margin-bottom: 1rem; }
+.passo i { flex: 0 0 2rem; text-align: center; color: var(--marca); font-size: 1.4rem; padding-top: .2rem; }
+.passo p { margin-bottom: 0; }
+.logos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.25rem; }
+.logos a { display: flex; flex-direction: column; align-items: center; background: #fff; border: 1px solid var(--borda); border-radius: 8px; padding: 1rem; text-decoration: none; }
+.logos a:hover { border-color: var(--marca); }
+/* Alturas diferentes para as três marcas terem o mesmo peso visual */
+.logos img { height: 76px; max-width: 100%; object-fit: contain; }
+.logos .logo-cnpq { padding: 13px 0; }
+.logos .logo-datalab { height: 88px; margin: -6px 0; }
+.logos span { margin-top: .75rem; font-size: .85rem; color: var(--bs-secondary-color); }
+.equipe { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.equipe img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 20%;
+    margin-bottom: 1rem;
+}
+.equipe p { margin-bottom: 1rem; line-height: 1.4; }
+.equipe .btn { margin-top: auto; }
+
+/* Resultados */
+.accordion-item, .accordion-item:not(:first-of-type) { border: 1px solid var(--borda); margin-bottom: .75rem; overflow: hidden; }
+.accordion-button { font-weight: 600; color: var(--titulo); }
+.accordion-button:not(.collapsed) { color: var(--marca-escura); background: #eaf3f2; box-shadow: none; }
+.accordion-body { overflow-wrap: anywhere; }
+.accordion-body .card { border-color: var(--borda); border-radius: 8px; }
+.accordion-body h6 { font-weight: 700; margin-top: 1.25rem; }
+
+footer { background: #fff; border-top: 1px solid var(--borda); padding: 1rem 0; }
+
+@media (max-width: 575.98px) {
+    .pagina { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    .bloco { padding: 1.25rem; }
+    .busca { flex-direction: column; gap: .75rem; }
+    .logos { gap: .5rem; }
+    .logos a { padding: .75rem .5rem; }
+    .logos span { font-size: .75rem; }
+    .equipe { padding: 1rem .75rem; }
+    .equipe img { width: 88px; height: 88px; }
+    .busca > .form-control, .busca > .btn { width: 100%; margin-left: 0 !important; border-radius: 8px !important; }
 }

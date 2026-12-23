@@ -1,17 +1,13 @@
-<header class="bg-white border-bottom shadow-sm">
-  <div class="container d-flex flex-wrap justify-content-between align-items-center py-3">
-    <a href="index.php" class="d-flex align-items-center text-decoration-none">
-      <!-- Logo do projeto -->
-      <!-- 
-      <img src="inc/images/logo.svg" alt="Logo" height="40" class="me-2">
-      <span class="fs-4 fw-semibold" style="color:#2c7d74;">Seu Projeto</span>
-      -->
-    </a>
-
-    <nav class="d-inline-flex mt-2 mt-md-0 ms-md-auto">
-      <a href="index.php" class="nav-link px-3" style="color:#577975;">Home</a>
-      <a href="pdf_openai.php" class="nav-link px-3" style="color:#577975;">Análise de Artigos</a>
-      <a href="sobre.php" class="nav-link px-3" style="color:#577975;">Sobre</a>
-    </nav>
-  </div>
+<?php $paginaAtual = basename($_SERVER['SCRIPT_NAME']); ?>
+<header class="barra">
+    <div class="container d-flex justify-content-between align-items-center">
+        <?php if ($paginaAtual !== 'index.php'): ?>
+        <a href="index.php"><img src="inc/images/expansor.png" alt="Expansor de Buscas" height="44"></a>
+        <?php endif; ?>
+        <nav class="d-inline-flex ms-auto">
+            <?php foreach (['index.php' => 'Início', 'sobre.php' => 'Sobre'] as $link => $nome): ?>
+            <a href="<?= $link ?>" class="nav-link"<?= $link === $paginaAtual ? ' aria-current="page"' : '' ?>><?= $nome ?></a>
+            <?php endforeach; ?>
+        </nav>
+    </div>
 </header>

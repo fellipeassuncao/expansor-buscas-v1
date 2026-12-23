@@ -1,0 +1,55 @@
+cff-version: 1.2.0
+message: "Se usar este software, cite-o como abaixo. / If you use this software, please cite it as below."
+type: software
+title: "Expansor de Consultas de Pesquisa Multilíngue (Multilingual Research Query Expander)"
+version: "1.0.0"
+date-released: "2025-06-22"
+license: MIT
+repository-code: "https://github.com/fellipeassuncao/expansor-buscas-v1"
+# Papéis: Tiago Rodrigo Marçal Murakami (in memoriam): concepção e protótipo do software.
+# Felipe Moreira de Assunção: desenvolvimento da versão 1.0.0 a partir do protótipo.
+# Maria Elisabeth Vasconcellos Monteiro: concepção e pesquisa.
+# Fabiano Couto Corrêa da Silva: concepção e coordenação do projeto.
+authors:
+  - given-names: Tiago Rodrigo Marçal
+    family-names: Murakami
+    # in memoriam
+  - given-names: Felipe Moreira
+    family-names: de Assunção
+    affiliation: "Universidade Federal de Minas Gerais"
+    orcid: "https://orcid.org/0000-0001-9975-5347"
+  - given-names: Maria Elisabeth Vasconcellos
+    family-names: Monteiro
+    affiliation: "Universidade Federal do Rio Grande do Sul"
+    orcid: "https://orcid.org/0009-0003-2423-5592"
+  - given-names: Fabiano Couto Corrêa
+    family-names: da Silva
+    affiliation: "Universidade Federal do Rio Grande do Sul"
+    orcid: "https://orcid.org/0000-0001-5014-8853"
+references:
+  - type: conference-paper
+    title: "Utilizando Inteligência Artificial e Tesauros Multilíngues para a Construção de uma Ferramenta de Tradução de Termos Científicos"
+    authors:
+      - given-names: Maria Elisabeth Vasconcellos
+        family-names: Monteiro
+        orcid: "https://orcid.org/0009-0003-2423-5592"
+      - given-names: Lucas George
+        family-names: Wendt
+        orcid: "https://orcid.org/0000-0002-4901-6826"
+      - given-names: Ana Paula
+        family-names: Sehn
+        orcid: "https://orcid.org/0000-0001-5861-5575"
+      - given-names: Felipe Moreira
+        family-names: de Assunção
+        orcid: "https://orcid.org/0000-0001-9975-5347"
+      - given-names: Luciana
+        family-names: Monteiro-Krebs
+        orcid: "https://orcid.org/0000-0002-2882-6803"
+      - given-names: Fabiano Couto Corrêa
+        family-names: da Silva
+        orcid: "https://orcid.org/0000-0001-5014-8853"
+    conference:
+      name: "VIII Congresso Brasileiro em Organização do Conhecimento (ISKO Brasil)"
+      city: Canela
+    year: 2025
+    url: "https://isko.org.br/ojs/index.php/iskobrasil/article/view/82"
