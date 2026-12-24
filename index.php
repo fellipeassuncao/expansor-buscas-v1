@@ -35,7 +35,7 @@
       },
       "softwareVersion": "1.0.0",
       "license": "https://opensource.org/licenses/MIT",
-      "citation": "MURAKAMI, Tiago Rodrigo Marçal; ASSUNÇÃO, Felipe Moreira de; MONTEIRO, Maria Elisabeth Vasconcellos; SILVA, Fabiano Couto Corrêa da. Expansor de Consultas de Pesquisa Multilíngue. Versão 1.0.0. Porto Alegre: Datalab UFRGS, 2025. Software.",
+      "citation": "ASSUNÇÃO, Felipe Moreira de; MURAKAMI, Tiago Rodrigo Marçal; MONTEIRO, Maria Elisabeth Vasconcellos; SILVA, Fabiano Couto Corrêa da. Expansor de Consultas de Pesquisa Multilíngue. Versão 1.0.0. Porto Alegre: Datalab UFRGS, 2025. Software.",
       "keywords": "revisão sistemática, MeSH, DeCS, ciência aberta, expansão de busca"
     }
     </script>
@@ -96,7 +96,7 @@
             <div class="col-md-6">
                 <section class="bloco">
                     <h3>Software</h3>
-                    <p class="citacao">MURAKAMI, Tiago Rodrigo Marçal; ASSUNÇÃO, Felipe Moreira de; MONTEIRO, Maria Elisabeth Vasconcellos; SILVA, Fabiano Couto Corrêa da. <i>Expansor de Consultas de Pesquisa Multilíngue</i>. Versão 1.0.0. Porto Alegre: Datalab UFRGS, 2025. Software.</p>
+                    <p class="citacao">ASSUNÇÃO, Felipe Moreira de; MURAKAMI, Tiago Rodrigo Marçal; MONTEIRO, Maria Elisabeth Vasconcellos; SILVA, Fabiano Couto Corrêa da. <i>Expansor de Consultas de Pesquisa Multilíngue</i>. Versão 1.0.0. Porto Alegre: Datalab UFRGS, 2025. Software.</p>
                 </section>
             </div>
             <div class="col-md-6">

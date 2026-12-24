@@ -16,7 +16,7 @@ Requer Apache com PHP 8.2 ou superior (por exemplo, o XAMPP).
 
 ## Como citar
 
-**Software:** MURAKAMI, Tiago Rodrigo Marçal; ASSUNÇÃO, Felipe Moreira de; MONTEIRO, Maria Elisabeth Vasconcellos; SILVA, Fabiano Couto Corrêa da. *Expansor de Consultas de Pesquisa Multilíngue*. Versão 1.0.0. Porto Alegre: Datalab UFRGS, 2025. Software.
+**Software:** ASSUNÇÃO, Felipe Moreira de; MURAKAMI, Tiago Rodrigo Marçal; MONTEIRO, Maria Elisabeth Vasconcellos; SILVA, Fabiano Couto Corrêa da. *Expansor de Consultas de Pesquisa Multilíngue*. Versão 1.0.0. Porto Alegre: Datalab UFRGS, 2025. Software.
 
 **Artigo:** MONTEIRO, Maria Elisabeth Vasconcellos; WENDT, Lucas George; SEHN, Ana Paula; ASSUNÇÃO, Felipe Moreira de; MONTEIRO-KREBS, Luciana; SILVA, Fabiano Couto Corrêa da. Utilizando Inteligência Artificial e Tesauros Multilíngues para a Construção de uma Ferramenta de Tradução de Termos Científicos. *ISKO Brasil*, n. 8, 2025. Disponível em: https://isko.org.br/ojs/index.php/iskobrasil/article/view/82.
 

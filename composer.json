@@ -4,8 +4,8 @@
     "type": "project",
     "license": "MIT",
     "authors": [
-        { "name": "Tiago Rodrigo Marçal Murakami" },
         { "name": "Felipe Moreira de Assunção" },
+        { "name": "Tiago Rodrigo Marçal Murakami" },
         { "name": "Maria Elisabeth Vasconcellos Monteiro" },
         { "name": "Fabiano Couto Corrêa da Silva" }
     ],

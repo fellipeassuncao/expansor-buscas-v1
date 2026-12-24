@@ -7,15 +7,15 @@
   "language": "por",
   "access_right": "open",
   "description": "<p>Ferramenta web que expande termos de busca da área da saúde com traduções e sinônimos obtidos em MeSH, DeCS e Wikipédia e, opcionalmente, com o ChatGPT, e monta consultas para bases como SciELO, PubMed e Scopus. Desenvolvida no Datalab/UFRGS, com financiamento do CNPq.</p><p>Web tool that expands health-related search terms with translations and synonyms from MeSH, DeCS, Wikipedia and, optionally, ChatGPT.</p>",
-  "notes": "A data de publicação é a do artigo que descreve o projeto (22/06/2025). O código deste depósito é de 18/11/2025, posterior ao artigo, com revisão em dezembro de 2026: dependências, correções e retirada das funções que o artigo não descreve (outras áreas além da saúde, outros modelos de IA e análise de PDF). A API não consta do artigo. A interface, o modelo de IA e o prompt foram atualizados depois do artigo; por isso, as telas e os resultados podem diferir dos publicados. Papéis: Tiago Rodrigo Marçal Murakami (in memoriam): concepção e protótipo do software. Felipe Moreira de Assunção: desenvolvimento da versão 1.0.0 a partir do protótipo. Maria Elisabeth Vasconcellos Monteiro: concepção e pesquisa. Fabiano Couto Corrêa da Silva: concepção e coordenação do projeto.",
+  "notes": "A data de publicação é a do artigo que descreve o projeto (22/06/2025). O código deste depósito é de 18/11/2025, posterior ao artigo, com revisão em dezembro de 2026: dependências, correções e retirada das funções que o artigo não descreve (outras áreas além da saúde, outros modelos de IA e análise de PDF). A API não consta do artigo. A interface, o modelo de IA e o prompt foram atualizados depois do artigo; por isso, as telas e os resultados podem diferir dos publicados. Papéis: Felipe Moreira de Assunção: desenvolvimento da versão 1.0.0 a partir do protótipo. Tiago Rodrigo Marçal Murakami (in memoriam): concepção e desenvolvimento do protótipo original. Maria Elisabeth Vasconcellos Monteiro: concepção e pesquisa. Fabiano Couto Corrêa da Silva: concepção e coordenação do projeto.",
   "creators": [
-    {
-      "name": "Murakami, Tiago Rodrigo Marçal"
-    },
     {
       "name": "Assunção, Felipe Moreira de",
       "affiliation": "Universidade Federal de Minas Gerais",
       "orcid": "0000-0001-9975-5347"
+    },
+    {
+      "name": "Murakami, Tiago Rodrigo Marçal"
     },
     {
       "name": "Monteiro, Maria Elisabeth Vasconcellos",
