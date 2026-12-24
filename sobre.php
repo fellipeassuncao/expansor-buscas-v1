@@ -118,18 +118,10 @@ api.php?search=Heart&amp;ChatGPT=on</pre>
         <div class="row g-3 g-lg-4">
             <div class="col-6 col-lg-3">
                 <div class="bloco equipe">
-                    <img src="https://servicosweb.cnpq.br/wspessoa/servletrecuperafoto?tipo=1&id=K4509021Y6" alt="">
-                    <h3>Fabiano Couto Corrêa da Silva</h3>
-                    <p class="text-body-secondary">Coordenador do Projeto</p>
-                    <a href="http://lattes.cnpq.br/4635807083312321" target="_blank" class="btn btn-outline-secondary btn-sm">Lattes</a>
-                </div>
-            </div>
-            <div class="col-6 col-lg-3">
-                <div class="bloco equipe">
-                    <img src="https://avatars.githubusercontent.com/u/170115359?v=4" alt="">
-                    <h3>Maria Elisabeth Vasconcellos Monteiro</h3>
-                    <p class="text-body-secondary">Pesquisadora Associada</p>
-                    <a href="http://lattes.cnpq.br/5403684310321604" target="_blank" class="btn btn-outline-secondary btn-sm">Lattes</a>
+                    <img src="https://avatars.githubusercontent.com/u/29359805?v=4" alt="">
+                    <h3>Felipe Moreira de Assunção</h3>
+                    <p class="text-body-secondary">Pesquisador e Desenvolvedor</p>
+                    <a href="https://lattes.cnpq.br/4926043479130073" target="_blank" class="btn btn-outline-secondary btn-sm">Lattes</a>
                 </div>
             </div>
             <div class="col-6 col-lg-3">
@@ -142,10 +134,18 @@ api.php?search=Heart&amp;ChatGPT=on</pre>
             </div>
             <div class="col-6 col-lg-3">
                 <div class="bloco equipe">
-                    <img src="https://avatars.githubusercontent.com/u/29359805?v=4" alt="">
-                    <h3>Felipe Moreira de Assunção</h3>
-                    <p class="text-body-secondary">Pesquisador e Desenvolvedor</p>
-                    <a href="https://lattes.cnpq.br/4926043479130073" target="_blank" class="btn btn-outline-secondary btn-sm">Lattes</a>
+                    <img src="https://avatars.githubusercontent.com/u/170115359?v=4" alt="">
+                    <h3>Maria Elisabeth Vasconcellos Monteiro</h3>
+                    <p class="text-body-secondary">Pesquisadora Associada</p>
+                    <a href="http://lattes.cnpq.br/5403684310321604" target="_blank" class="btn btn-outline-secondary btn-sm">Lattes</a>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="bloco equipe">
+                    <img src="https://servicosweb.cnpq.br/wspessoa/servletrecuperafoto?tipo=1&id=K4509021Y6" alt="">
+                    <h3>Fabiano Couto Corrêa da Silva</h3>
+                    <p class="text-body-secondary">Coordenador do Projeto</p>
+                    <a href="http://lattes.cnpq.br/4635807083312321" target="_blank" class="btn btn-outline-secondary btn-sm">Lattes</a>
                 </div>
             </div>
         </div>
